@@ -1,7 +1,6 @@
 # Silkworm Bot - Settings Guide
 
-This explains every setting at the top of `silkworm-beta.lua`, in plain words.
-Change only the value after the `=` sign. Keep the quotes around words.
+
 
 **Two things to know before you start:**
 
@@ -27,7 +26,7 @@ lastBot   = 1
 
 | Setting | What it does | Example |
 | --- | --- | --- |
-| `verifyBot` | Which bot checks the license. This bot also farms like the others. | `1` = bot number 1 does it. You normally never change this. |
+| `verifyBot` | Which bot checks the license and send main webhook. This bot also farms like the others. | `1` = bot index 1 does it. You normally never can change this.
 | `firstBot` | The first bot in your list that runs this script. | `1` = start from bot number 1. |
 | `lastBot` | The last bot in your list that runs this script. | `3` = bots 1, 2 and 3 all work. |
 
@@ -62,7 +61,7 @@ There are these kinds of worlds:
 | `world_result` | **Result.** The world where the bot drops the silk threads and bolts it collects. |
 | `world_water_seed` + `world_water_farm` | **Water farm** (only used when `water_from_harvest` is `true`). Explained in its own section below. |
 
-The `door_...` setting next to each world is the **door ID**: the name you gave to a door you placed in that world. The bot enters through that door. Door IDs **are case-sensitive**: `FarmDoor` and `farmdoor` are two different doors, so copy the exact ID you gave the door.
+The `door_...` setting next to each world is the **door ID**: the name you gave to a door you placed in that world. The bot enters through that door.
 
 **Example:** in your storage world you placed a door and set its ID to `storage1`:
 ```lua
@@ -96,19 +95,19 @@ Each line of the file is one world: `WORLD|DOOR|NUKED`
 
 ```
 MYSILKFARM1|FARMDOOR|0
-MYSILKFARM2|FARMDOOR|0
-MYSILKFARM3|OTHERDOOR|0
+MYSILKFARM2|FARMDOOR
+MYSILKFARM3|OTHERDOOR
 ```
 
-- **WORLD** - the world name
-- **DOOR** - the door ID in that world (leave empty to use `door_silkworm`)
-- **NUKED** - `0` = world is fine. `1` = skip this world. The bot writes `1` here by itself when a world gets nuked, so you don't have to.
+- **WORLD**: the world name
+- **DOOR**: the door ID in that world (leave empty to use `door_silkworm`)
+- **NUKED**(optional): `0` = world is fine. `1` = skip this world. The bot writes `1` here by itself when a world gets nuked, so you don't have to.
 
 You can edit this file while the bot is running. It is re-read at the start of every round.
 
 ### Storage and result worlds: backup worlds
 
-`world_items` and `world_result` can also be a list or a file. If the first world gets nuked, the bot switches to the next one.
+`world_items` and `world_result` can also be a string, list, or a file. If the first world gets nuked, the bot switches to the next one.
 
 ```lua
 world_items = { "MYSILKSTORAGE", "MYSILKSTORAGE2" }
@@ -122,8 +121,6 @@ MYSILKSTORAGE2||0
 ```
 
 How the bot decides what you wrote: a name with letters and numbers only (like `MYSILKSTORAGE`) is a **world name**; a path with `\` `/` `:` or `.` in it (like `C:\\...\storage.txt`) is a **file**. A list in `{ ... }` is world names. All of these work for `world_items`, `world_silkworm`, `world_result`, `world_water_seed` and `world_water_farm`.
-
-**Folder layout:** everything the script itself creates or caches lives in one `TALOS/<SCRIPT_ID>/` folder (for this script: `TALOS/SILKWORM/`, where the license token cache is kept). It is a good home for your world list files too — for example `TALOS/SILKWORM/worlds/farms.txt`. Fleet bots share their live numbers through memory, not files, so nothing else is written to disk.
 
 If every storage (or result) world is nuked, the bot stops and tells you on Discord.
 
@@ -140,7 +137,7 @@ door_water_farm  = "waterdoor"
 | Setting | What it is for |
 | --- | --- |
 | `world_water_seed` | Where the **Water Bucket Seeds** lie on the ground. The bot collects them here. |
-| `world_water_farm` | Where the seeds are **planted**. The trees that grow drop water buckets. |
+| `world_water_farm` | Where the seeds will be **planted**. The trees that grow drop water buckets. |
 
 Both support one name, a list `{ "W1", "W2" }` or a file (`WORLD|DOOR|NUKED` per line), same as the other worlds.
 
@@ -169,7 +166,7 @@ antidote_id   = 782
 silkworm_id   = 3316
 ```
 
-These are the game's item numbers for food, water, water bucket seeds, medicine and the silkworm. **Do not change these** (except `water_seed_id` if the game itself changes its items).
+These are the game's item ID for food, water, water bucket seed, antidote and the silkworm. 
 
 ---
 
@@ -184,6 +181,7 @@ webhook_notify = "https://discord.com/api/webhooks/..."
 | --- | --- |
 | `webhook_url` | **The status board.** One message that keeps updating itself: what is in storage, what is in the result world, the water farm state, and one line per fleet bot (worms handled this cycle, worlds done, water in the backpack, last update). In a fleet **only the verify bot posts this board** — the other bots share their numbers through memory (their auto-spam message slots), so the board bot reads them with zero disk reads. Each bot also shares what it last saw in the storage/result worlds, and the board always shows whoever scanned a world last. |
 | `webhook_notify` | **The alerts.** A new message every time something happens: a world got nuked, a silkworm died, storage is empty, water seeds are needed, the bot stopped. |
+
 
 **How to get a webhook URL:** in Discord, open your server -> Server Settings -> Integrations -> Webhooks -> New Webhook -> Copy URL. You can use the same channel for both, or two different channels.
 
@@ -225,7 +223,7 @@ All `delay_...` settings are in **milliseconds**.
 
 ## 6. Tweaks
 
-Everything below is inside `tweak = { ... }`.
+Everything below is inside `tweak = { ... }`, you can customize every values if you understand what you're doing!.
 
 ### Emoji
 
@@ -236,9 +234,9 @@ emoji = {
 }
 ```
 
-The small pictures used in the Discord messages. Each one is `<:name:number>`.
+Emojis used in the Discord messages.
 
-**To use your own server emoji:** in Discord, type `\:youremoji:` in chat (with the backslash) and press Enter. Discord shows the code, for example `<:myfood:111122223333444455>`. Copy it here.
+
 
 ### Custom status text
 
@@ -308,7 +306,7 @@ All of these are inside `silkworm = { ... }`.
 ## Common changes
 
 **I want to use more bots**
-Change `lastBot` to the last bot number running the script. Add more farm worlds so every bot has one.
+Change `lastBot` to the last bot index running the script. Add more farm worlds so every bot has one.
 
 **I want to add more farm worlds**
 Add a line to your farm file, or add the world name to the list. The bot re-reads it at the start of every round.
@@ -326,16 +324,14 @@ Raise `delay_warp` (try `5000`) and `delay_place` (try `500`).
 Nothing to do. The bot skips it and writes `1` in the farm file. Replace the world name in the file with your new one. Storage, result and seed worlds switch to their next backup by themselves — **but only if you listed more than one**. A single storage/result/seed world is fully supported and works the same day to day; if that one world gets nuked there is no backup to switch to, so the bot tells you on Discord and stops. Add a second world (list or file) whenever you want automatic failover.
 
 **I want to switch to growing my own water**
-1. Build the farm world: rows of **fully solid blocks** with room to walk on top of them (the seed goes on the empty tile above each block).
-2. Put Water Bucket Seeds on the ground of the seed world.
+1. Build a dirtfarm.
+2. Drop Water Bucket Seeds in `world_water_seed`.
 3. Fill in `world_water_seed` / `door_water_seed` and `world_water_farm` / `door_water_farm`.
 4. Set `water_from_harvest = true` and restart the script. The bot plants everything, harvests ready trees up to `water_target`, and keeps the cycle going. Food and medicine still come from `world_items`.
 
-**The script stopped and the log says "SCRIPT ERROR! Code: ERR-XXXXXX"**
-An unexpected internal error happened. Send the **error code** (also shown in the bot status and in the alert webhook) to support — that code is all that is needed to find the problem. Restarting the script after the same crash always produces the same code.
 
 **I don't want alerts, only the status board**
-Leave `webhook_notify = ""` empty (and `webhook_world` too — otherwise world reports still arrive).
+Leave `webhook_notify = ""`
 
 **The bots keep running out of water**
 Turn `water_from_harvest` on (build the water farm first — see the water farm section above), or keep more water stocked in `world_items`.
