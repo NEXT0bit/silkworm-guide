@@ -178,7 +178,6 @@ These are the game's item numbers for food, water, water bucket seeds, medicine 
 ```lua
 webhook_url    = "https://discord.com/api/webhooks/..."
 webhook_notify = "https://discord.com/api/webhooks/..."
-webhook_world  = "" -- optional: world reports go here, empty = they go to webhook_notify
 ```
 
 | Setting | What it does |
