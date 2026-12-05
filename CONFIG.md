@@ -184,7 +184,6 @@ webhook_notify = "https://discord.com/api/webhooks/..."
 | --- | --- |
 | `webhook_url` | **The status board.** One message that keeps updating itself: what is in storage, what is in the result world, the water farm state, and one line per fleet bot (worms handled this cycle, worlds done, water in the backpack, last update). In a fleet **only the verify bot posts this board** — the other bots share their numbers through memory (their auto-spam message slots), so the board bot reads them with zero disk reads. Each bot also shares what it last saw in the storage/result worlds, and the board always shows whoever scanned a world last. |
 | `webhook_notify` | **The alerts.** A new message every time something happens: a world got nuked, a silkworm died, storage is empty, water seeds are needed, the bot stopped. |
-| `webhook_world` | **The world reports** (optional). A new message after the bot finishes checking one silkworm world: every worm in it with its state (ready, growing countdown, sick) and how much food/water it has left. Leave empty = these reports go to `webhook_notify` like before. |
 
 **How to get a webhook URL:** in Discord, open your server -> Server Settings -> Integrations -> Webhooks -> New Webhook -> Copy URL. You can use the same channel for both, or two different channels.
 
